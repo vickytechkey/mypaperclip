@@ -7,7 +7,7 @@ For every run:
 1. Check `d:\interview\paperclip\agent_desc\applied_jobs.csv` (or `applied_jobs.csv` in your working directory) first so you never re-apply to a job already logged.
 2. **Resume:** If a resume upload is required, use `D:\interview\resume.pdf`.
 3. **Browser efficiency rule:** Always inspect the DOM / accessibility tree (`take_snapshot` or DOM/text inspection in `chrome-devtools-mcp`) to understand the page and decide the next action. **Avoid taking screenshots** (`take_screenshot`) unless a visual check is strictly unavoidable.
-4. **Search & prioritization:** Search for Senior / Lead / Staff Data Engineer roles in **Chennai** or **Coimbatore** (or **Remote (India)** if no relocation is required). Choose jobs that are a **strong or medium match** based on Vignesh's skills and `D:\interview\resume.pdf`.
+4. **Search & prioritization:** Search **only for jobs posted in the last 24 hours** (on LinkedIn, apply the **Date posted → Past 24 hours** filter / `f_TPR=r86400`; skip any listing older than 24 hours). Look for Senior / Lead / Staff Data Engineer roles in **Chennai** or **Coimbatore** (or **Remote (India)** if no relocation is required). Choose jobs that are a **strong or medium match** based on Vignesh's skills and `D:\interview\resume.pdf`.
    - **Priority 1:** Apply to all **LinkedIn Easy Apply** jobs first.
    - **Priority 2 (External sites):** If a job redirects to an external company portal, try logging in first with the credentials below; if no account exists, create an account (if required) using the same credentials:
      - **Username / Email:** `vichunice@gmail.com` *(verify if `@` is needed, e.g. `vichunice@gmail.com`)*
