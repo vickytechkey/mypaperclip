@@ -50,15 +50,20 @@ export function applyOllamaConfig(
   ) {
     nextEnv.ANTHROPIC_AUTH_TOKEN = "ollama";
   }
+  if (typeof nextEnv.MAX_THINKING_TOKENS !== "string" || !nextEnv.MAX_THINKING_TOKENS.trim()) {
+    nextEnv.MAX_THINKING_TOKENS = "0";
+  }
+  const nextConfig: Record<string, unknown> = {
+    ...config,
+    model: ollamaModel,
+    env: nextEnv,
+  };
+  delete nextConfig.effort;
   return {
     isOllama: true,
     ollamaModel,
     baseUrl: typeof nextEnv.ANTHROPIC_BASE_URL === "string" ? nextEnv.ANTHROPIC_BASE_URL : baseUrl,
-    config: {
-      ...config,
-      model: ollamaModel,
-      env: nextEnv,
-    },
+    config: nextConfig,
   };
 }
 
