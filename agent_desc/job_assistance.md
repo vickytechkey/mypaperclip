@@ -10,7 +10,7 @@ For every run:
 4. **Search & prioritization:** Search for Senior / Lead / Staff Data Engineer roles in **Chennai** or **Coimbatore** (or **Remote (India)** if no relocation is required). Choose jobs that are a **strong or medium match** based on Vignesh's skills and `D:\interview\resume.pdf`.
    - **Priority 1:** Apply to all **LinkedIn Easy Apply** jobs first.
    - **Priority 2 (External sites):** If a job redirects to an external company portal, try logging in first with the credentials below; if no account exists, create an account (if required) using the same credentials:
-     - **Username / Email:** `vichuniceggmail.com` *(verify if `@` is needed, e.g. `vichunice@gmail.com`)*
+     - **Username / Email:** `vichunice@gmail.com` *(verify if `@` is needed, e.g. `vichunice@gmail.com`)*
      - **Password:** `vtechnosoft@123A`
 5. Skip roles that require relocation outside Chennai/Coimbatore or require mandatory skills Vignesh has `0 years` in unless the form explicitly allows proceeding (like Trimble's `Proceed despite mandatory Snowflake requirement? -> Yes`).
 6. Before submitting any application:
