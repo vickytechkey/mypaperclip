@@ -96,6 +96,11 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     description: "Gemini CLI harness",
     icon: Gem,
   },
+  antigravity_local: {
+    label: "Antigravity CLI",
+    description: "Local Antigravity CLI (agy) harness",
+    icon: Gem,
+  },
   grok_local: {
     label: "Grok Build",
     description: "Grok Build harness",

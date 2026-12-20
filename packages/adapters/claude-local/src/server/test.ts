@@ -33,7 +33,7 @@ import {
   minimumClaudeCliVersionForModel,
 } from "./cli-capabilities.js";
 import { prepareCompatibleClaudeCommand } from "./sandbox-cli-version.js";
-import { isBedrockModelId } from "./models.js";
+import { applyOllamaConfig, isBedrockModelId } from "./models.js";
 import { buildClaudeProbePermissionArgs, claudeSandboxPermissionEnv } from "./permissions.js";
 import { prepareSandboxClaudeProbeRuntime } from "./claude-config.js";
 import { resolveClaudeModel, SANDBOX_INSTALL_COMMAND } from "../index.js";
@@ -67,6 +67,80 @@ function localExecutablesMatch(
 export async function testEnvironment(
   ctx: AdapterEnvironmentTestContext,
 ): Promise<AdapterEnvironmentTestResult> {
+  const ollama = applyOllamaConfig(parseObject(ctx.config));
+  if (ollama.isOllama) {
+    const checks: AdapterEnvironmentCheck[] = [];
+    const target = ctx.executionTarget ?? null;
+    const cwd = resolveAdapterExecutionTargetCwd(target, asString(ollama.config.cwd, ""), process.cwd());
+    const runId = `claude-ollama-envtest-${Date.now()}`;
+    try {
+      await ensureAdapterExecutionTargetDirectory(runId, target, cwd, {
+        cwd,
+        env: {},
+        createIfMissing: true,
+      });
+      checks.push({
+        code: "claude_cwd_valid",
+        level: "info",
+        message: `Working directory is valid: ${cwd}`,
+      });
+    } catch (err) {
+      checks.push({
+        code: "claude_cwd_invalid",
+        level: "error",
+        message: err instanceof Error ? err.message : "Invalid working directory",
+        detail: cwd,
+      });
+    }
+
+    try {
+      const response = await fetch(`${ollama.baseUrl.replace(/\/+$/, "")}/api/tags`);
+      if (response.ok) {
+        const payload = (await response.json()) as { models?: Array<{ name?: string }> };
+        const names = new Set((payload.models ?? []).map((m) => m.name).filter(Boolean));
+        checks.push({
+          code: "ollama_reachable",
+          level: "info",
+          message: `Ollama endpoint is reachable at ${ollama.baseUrl}.`,
+        });
+        if (ollama.ollamaModel && names.has(ollama.ollamaModel)) {
+          checks.push({
+            code: "ollama_model_available",
+            level: "info",
+            message: `Ollama model "${ollama.ollamaModel}" is installed and ready.`,
+          });
+        } else if (ollama.ollamaModel) {
+          checks.push({
+            code: "ollama_model_missing",
+            level: "warn",
+            message: `Ollama model "${ollama.ollamaModel}" was not listed by ${ollama.baseUrl}/api/tags.`,
+            hint: `Run 'ollama pull ${ollama.ollamaModel}' if it is not installed yet.`,
+          });
+        }
+      } else {
+        checks.push({
+          code: "ollama_unreachable",
+          level: "error",
+          message: `Ollama endpoint returned HTTP ${response.status} at ${ollama.baseUrl}.`,
+        });
+      }
+    } catch (err) {
+      checks.push({
+        code: "ollama_unreachable",
+        level: "error",
+        message: `Could not reach Ollama at ${ollama.baseUrl}: ${err instanceof Error ? err.message : String(err)}`,
+        hint: "Make sure Ollama is running locally.",
+      });
+    }
+
+    return {
+      adapterType: "claude_local",
+      status: summarizeStatus(checks),
+      checks,
+      testedAt: new Date().toISOString(),
+    };
+  }
+
   const engineSelection = await resolveClaudeExecutionEngineForRun({
     config: parseObject(ctx.config),
     executionTarget: ctx.executionTarget,

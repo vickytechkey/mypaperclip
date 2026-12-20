@@ -2666,6 +2666,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                         claude_local: "claude",
                         codex_local: "codex",
                         gemini_local: "gemini",
+                        antigravity_local: "agy",
                         kimi_local: "kimi",
                         pi_local: "pi",
                         cursor: "agent",

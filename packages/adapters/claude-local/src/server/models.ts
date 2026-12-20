@@ -7,6 +7,89 @@ const ANTHROPIC_MODELS_ENDPOINT = "/v1/models";
 const ANTHROPIC_MODELS_TIMEOUT_MS = 5000;
 const ANTHROPIC_MODELS_CACHE_TTL_MS = 60_000;
 const ANTHROPIC_API_VERSION = "2023-06-01";
+const OLLAMA_MODELS_TIMEOUT_MS = 1000;
+const OLLAMA_MODEL_PREFIX = "ollama/";
+
+export function resolveOllamaBaseUrl(): string {
+  const raw = process.env.OLLAMA_HOST?.trim() || "http://127.0.0.1:11434";
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+  return normalized.replace(/\/+$/, "");
+}
+
+export function isOllamaModelId(model: string): boolean {
+  return model.trim().startsWith(OLLAMA_MODEL_PREFIX);
+}
+
+export function stripOllamaModelPrefix(model: string): string {
+  const trimmed = model.trim();
+  return trimmed.startsWith(OLLAMA_MODEL_PREFIX)
+    ? trimmed.slice(OLLAMA_MODEL_PREFIX.length).trim()
+    : trimmed;
+}
+
+export function applyOllamaConfig(
+  config: Record<string, unknown>,
+): { isOllama: boolean; ollamaModel: string | null; baseUrl: string; config: Record<string, unknown> } {
+  const rawModel = typeof config.model === "string" ? config.model.trim() : "";
+  const baseUrl = resolveOllamaBaseUrl();
+  if (!isOllamaModelId(rawModel)) {
+    return { isOllama: false, ollamaModel: null, baseUrl, config };
+  }
+  const ollamaModel = stripOllamaModelPrefix(rawModel);
+  const rawEnv =
+    typeof config.env === "object" && config.env !== null && !Array.isArray(config.env)
+      ? (config.env as Record<string, unknown>)
+      : {};
+  const nextEnv: Record<string, unknown> = { ...rawEnv };
+  if (typeof nextEnv.ANTHROPIC_BASE_URL !== "string" || !nextEnv.ANTHROPIC_BASE_URL.trim()) {
+    nextEnv.ANTHROPIC_BASE_URL = baseUrl;
+  }
+  if (
+    (typeof nextEnv.ANTHROPIC_AUTH_TOKEN !== "string" || !nextEnv.ANTHROPIC_AUTH_TOKEN.trim()) &&
+    (typeof nextEnv.ANTHROPIC_API_KEY !== "string" || !nextEnv.ANTHROPIC_API_KEY.trim())
+  ) {
+    nextEnv.ANTHROPIC_AUTH_TOKEN = "ollama";
+  }
+  return {
+    isOllama: true,
+    ollamaModel,
+    baseUrl: typeof nextEnv.ANTHROPIC_BASE_URL === "string" ? nextEnv.ANTHROPIC_BASE_URL : baseUrl,
+    config: {
+      ...config,
+      model: ollamaModel,
+      env: nextEnv,
+    },
+  };
+}
+
+async function fetchOllamaModels(): Promise<AdapterModel[]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), OLLAMA_MODELS_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${resolveOllamaBaseUrl()}/api/tags`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { models?: unknown };
+    const items = Array.isArray(payload.models) ? payload.models : [];
+    const result: AdapterModel[] = [];
+    for (const item of items) {
+      if (typeof item !== "object" || item === null) continue;
+      const name = (item as { name?: unknown }).name;
+      if (typeof name !== "string" || !name.trim()) continue;
+      const trimmed = name.trim();
+      result.push({
+        id: `${OLLAMA_MODEL_PREFIX}${trimmed}`,
+        label: `Ollama: ${trimmed}`,
+      });
+    }
+    return dedupeModels(result);
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 /**
  * AWS Bedrock model IDs — region-qualified identifiers required by the Bedrock API. Listed in
@@ -124,9 +207,10 @@ async function fetchAnthropicModels(apiKey: string, baseUrl: string): Promise<Ad
 }
 
 async function loadClaudeModels(options?: { forceRefresh?: boolean }): Promise<AdapterModel[]> {
-  if (isBedrockEnv()) return sortClaudeModels(dedupeModels(BEDROCK_MODELS));
+  const ollamaModels = await fetchOllamaModels();
+  if (isBedrockEnv()) return dedupeModels([...sortClaudeModels(dedupeModels(BEDROCK_MODELS)), ...ollamaModels]);
 
-  const fallback = sortClaudeModels(dedupeModels(DIRECT_MODELS));
+  const fallback = dedupeModels([...sortClaudeModels(dedupeModels(DIRECT_MODELS)), ...ollamaModels]);
   const apiKey = resolveAnthropicApiKey();
   if (!apiKey) return fallback;
 
@@ -140,7 +224,7 @@ async function loadClaudeModels(options?: { forceRefresh?: boolean }): Promise<A
     cached.baseUrl === baseUrl &&
     cached.expiresAt > now
   ) {
-    return cached.models;
+    return dedupeModels([...cached.models, ...ollamaModels]);
   }
 
   const fetched = await fetchAnthropicModels(apiKey, baseUrl);
@@ -152,11 +236,11 @@ async function loadClaudeModels(options?: { forceRefresh?: boolean }): Promise<A
       expiresAt: now + ANTHROPIC_MODELS_CACHE_TTL_MS,
       models: merged,
     };
-    return merged;
+    return dedupeModels([...merged, ...ollamaModels]);
   }
 
   if (cached && cached.keyFingerprint === keyFingerprint && cached.baseUrl === baseUrl && cached.models.length > 0) {
-    return cached.models;
+    return dedupeModels([...cached.models, ...ollamaModels]);
   }
 
   return fallback;
