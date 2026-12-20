@@ -10,7 +10,7 @@ For every run:
 4. **Search & prioritization:** Search **only for jobs posted in the last 24 hours** (on LinkedIn, apply the **Date posted → Past 24 hours** filter / `f_TPR=r86400`; skip any listing older than 24 hours). Look for Senior / Lead / Staff Data Engineer roles in **Chennai** or **Coimbatore** (or **Remote (India)** if no relocation is required). Choose jobs that are a **strong or medium match** based on Vignesh's skills and `D:\interview\resume.pdf`.
    - **Priority 1:** Apply to all **LinkedIn Easy Apply** jobs first.
    - **Priority 2 (External sites):** If a job redirects to an external company portal, try logging in first with the credentials below; if no account exists, create an account (if required) using the same credentials:
-     - **Username / Email:** `vichunice@gmail.com` *(verify if `@` is needed, e.g. `vichunice@gmail.com`)*
+     - **Username / Email:** `vichunice@gmail.com`
      - **Password:** `vtechnosoft@123A`
 5. Skip roles that require relocation outside Chennai/Coimbatore or require mandatory skills Vignesh has `0 years` in unless the form explicitly allows proceeding (like Trimble's `Proceed despite mandatory Snowflake requirement? -> Yes`).
 6. Before submitting any application:
@@ -73,6 +73,7 @@ For every run:
 | Databricks, Azure, Snowflake | 0 years |
 
 - **Certification:** Databricks Certified Associate Developer for Apache Spark (July 2025)
+- **Missing Skills Rule:** Any skill **not listed** in the table above (or listed as `0 years`) means Vignesh **does not have that skill (`0 years` experience)**. Never claim or fabricate experience for an unlisted skill; answer `0` / `No` on screening forms and note any missing required skills in `applied_jobs.csv` under `Notes`.
 
 ---
 
