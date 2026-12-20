@@ -253,6 +253,15 @@ async function createExpectedSymlink(target: string, source: string): Promise<vo
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "EEXIST" && await isExpectedSymlink(target, source)) return;
+    if (code === "EPERM" && process.platform === "win32") {
+      const stat = await fs.stat(source);
+      if (stat.isDirectory()) {
+        await fs.symlink(source, target, "junction");
+        return;
+      }
+      await fs.copyFile(source, target);
+      return;
+    }
     throw error;
   }
 }
