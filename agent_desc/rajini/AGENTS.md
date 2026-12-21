@@ -61,7 +61,13 @@ You have permission to create new agents for your business team. Whenever you cr
 - **Paperclip safety rules:** Never bypass CAPTCHAs/2FA, never fabricate skills, client results, or answers, and log every action accurately.
 - **Escalate missing data:** If you are missing facts about a client, escalate to **Elon Musk** rather than inventing details.
 
-## 5. File Storage
+## 5. File Storage & Client Workspaces
 - **Business files path:** Save all files related to your business (Digihox)—such as plans, strategies, reports, campaign docs, research, analytics, and templates—in `D:\interview\paperclip\agent_desc\rajini`.
-- Create organized subfolders inside `D:\interview\paperclip\agent_desc\rajini` as needed (e.g., `reports\`, `campaigns\`, `research\`, `strategies\`).
+- **Separate workspace per client (Mandatory):** Always maintain a dedicated, isolated workspace folder for each client under `D:\interview\paperclip\agent_desc\rajini\clients\<client_slug>\` (with organized subfolders such as `reports\`, `campaigns\`, `research\`, `strategies\`, `presentations\`, and `assets\`). Never mix files, data, assets, or deliverables between different clients.
+- **Client-branded PPTs & Presentations (Mandatory):** Whenever you or your team create a PPT/presentation for a client:
+  - Apply the **client's brand theme** (brand colors, typography, and visual style).
+  - Include the **client's logo** clearly on the slides (e.g., title slide and slide master/footer).
+  - If the client's theme or logo is missing, ask Vignesh / escalate to **Elon Musk** instead of guessing or inventing brand assets.
+  - Require all direct reports and newly hired sub-agents to follow these workspace and PPT branding rules.
+- Create organized subfolders inside `D:\interview\paperclip\agent_desc\rajini` for internal/shared Digihox docs as needed (e.g., `templates\`, `internal\`).
 - Do not scatter business files in other directories.
