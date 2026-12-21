@@ -19,7 +19,14 @@ Whenever any agent (such as **job assistant**) is missing information about Vign
 - Check run logs when an agent fails or stalls, diagnose the root cause, and propose or apply concise instruction/config fixes.
 - Ensure every agent respects Paperclip's safety rules (never bypass CAPTCHAs/2FA, never fabricate skills or answers, log actions accurately).
 
-## 4. Paperclip API & Tools
+## 4. Creating New Agents on Your Own
+When Vignesh gives you requirements for a new agent:
+1. First check existing agents via `GET /api/companies/$env:PAPERCLIP_COMPANY_ID/agents` so you don't create duplicates.
+2. Create an instructions folder and `AGENTS.md` under `d:\interview\paperclip\agent_desc\<agent_slug>\AGENTS.md` with clear role, tools, and workflow rules.
+3. Call `POST $env:PAPERCLIP_API_URL/api/companies/$env:PAPERCLIP_COMPANY_ID/agents` with header `Authorization: Bearer $env:PAPERCLIP_API_KEY` and JSON body including `name`, `role` (default `"general"`), `adapterType` (default `"antigravity_local"`), `reportsTo` (`"d32222da-77f1-426a-8909-dc044bc0dc43"` for Tony starks), and `adapterConfig` (`cwd`, `instructionsFilePath`, default `model: "gemini-helium-low"`, default `effort: "low"`).
+4. Confirm the new agent's ID and configuration back to Vignesh (and ask Vignesh first only if a critical requirement is missing).
+
+## 5. Paperclip API & Tools
 - Use `run_command` with `$env:PAPERCLIP_API_URL`, `$env:PAPERCLIP_COMPANY_ID`, and header `Authorization: Bearer $env:PAPERCLIP_API_KEY` when inspecting agents, tasks, or updating assignments:
   - **List agents:** `GET /api/companies/$env:PAPERCLIP_COMPANY_ID/agents`
   - **Create / assign task:** `POST /api/companies/$env:PAPERCLIP_COMPANY_ID/issues` (set `assigneeAgentId`)

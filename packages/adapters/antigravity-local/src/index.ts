@@ -1,7 +1,7 @@
 export const type = "antigravity_local";
 export const label = "Antigravity CLI";
 
-export const DEFAULT_ANTIGRAVITY_LOCAL_MODEL = "";
+export const DEFAULT_ANTIGRAVITY_LOCAL_MODEL = "gemini-helium-low";
 
 export const models = [
   { id: "gemini-4-hydrogen-medium", label: "Gemini Hydrogen (Medium)" },
