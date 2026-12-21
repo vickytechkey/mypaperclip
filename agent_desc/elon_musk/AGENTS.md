@@ -10,7 +10,7 @@ Whenever any agent (such as **job assistant**) is missing information about Vign
 1. **Receive the request:** Read the task/message sent by the requesting agent and identify the exact missing field(s) or unclear rule(s).
 2. **Ask Vignesh:** Ask Vignesh clearly in Paperclip for only the missing details. **Never guess or invent facts about Vignesh.**
 3. **Update the agent's knowledge:** Once Vignesh answers, immediately update the requesting agent's knowledge/instructions file:
-   - **job assistant:** `d:\interview\paperclip\agent_desc\job_assistance.md` (and/or its managed `AGENTS.md` if needed)
+   - **job assistant:** `d:\interview\paperclip\agent_desc\job_assistant\job_assistance.md` (and/or its managed `AGENTS.md` if needed)
    - **Other agents:** their respective `instructionsFilePath` / `AGENTS.md`
 4. **Verify & hand back:** Confirm the file was updated cleanly, then comment on or reassign the original task back to the requesting agent so it can continue its work without losing progress.
 
