@@ -16,7 +16,9 @@ type LoadState =
   | { kind: "error"; field: Field | null; message: string };
 
 export function checkExternalProfile(root: string, entry: string): { field: Field; message: string } | null {
-  if (!root.startsWith("/") && !root.startsWith("~")) return { field: "root", message: "Use an absolute path that starts with / or ~." };
+  if (!root.startsWith("/") && !root.startsWith("~") && !/^[A-Za-z]:[\\/]/.test(root)) {
+    return { field: "root", message: "Use an absolute path that starts with /, ~, or a Windows drive letter (e.g. D:\\)." };
+  }
   if (entry.startsWith("/") || entry.split(/[\\/]/).includes("..")) {
     return { field: "entry", message: "The entry file has to sit inside the root path." };
   }
